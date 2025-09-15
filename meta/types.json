@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/types-bundle.json",
+  "title": "Types bundle",
+  "description": "Canonical schema bundle for entities, attributes, relationships, models, datasets, parsing, views and callbacks.",
+  "type": "object",
+  "definitions": {
+    "PositiveInteger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "TypeBase": {
+      "properties": {
+        "typeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{24}$"
+        }
+      },
+      "required": [
+        "typeId"
+      ]
+    },
+    "EntityBase": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{8,64}$"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "TypeVersion": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeBase"
+        }
+      ],
+      "required": [
+        "typeId"
+      ]
+    },
+    "EntityId": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EntityBase"
+        },
+        {
+          "$ref": "#/definitions/TypeBase"
+        }
+      ],
+      "required": [
+        "id",
+        "typeId"
+      ]
+    },
+    "AttributeDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "baseType": {
+          "enum": [
+            "STRING",
+            "BOOL",
+            "INT",
+            "FLOAT",
+            "ENUM",
+            "DATETIME"
+          ]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 50
+        },
+        "desc": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "displayFormat": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AttributeConstraintDefinitionDTO"
+          }
+        }
+      },
+      "required": [
+        "baseType",
+        "displayName",
+        "constraints"
+      ]
+    },
+    "AttributeConstraintDefinitionDTO": {
+      "properties": {
+        "min": {
+          "$ref": "#/definitions/PositiveInteger"
+        },
+        "max": {
+          "$ref": "#/definitions/PositiveInteger"
+        },
+        "regex": {
+          "type": "string"
+        },
+        "enumValues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": []
+    },
+    "RelationshipDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "isCollection": {
+          "type": "boolean"
+        },
+        "childType": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TypeBase"
+            }
+          ]
+        },
+        "min": {
+          "$ref": "#/definitions/PositiveInteger"
+        },
+        "max": {
+          "$ref": "#/definitions/PositiveInteger"
+        }
+      },
+      "required": [
+        "childType",
+        "isCollection"
+      ]
+    },
+    "KeyTypeDefinitionDTO": {
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{2,30}$"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ]
+    },
+    "ModelDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KeyTypeDefinitionDTO"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KeyTypeDefinitionDTO"
+          }
+        },
+        "subtypes": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/TypeVersion"
+              }
+            ]
+          }
+        }
+      },
+      "required": []
+    },
+    "FingerprintDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "compression": {
+          "type": "string"
+        },
+        "lineEnding": {
+          "type": "string"
+        },
+        "extension": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths"
+      ]
+    },
+    "ParseDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "fingerprint": {
+          "type": "string"
+        },
+        "targetDataset": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TypeVersion"
+            }
+          ]
+        },
+        "mappings": {
+          "type": "object"
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "targetDataset",
+        "mappings"
+      ]
+    },
+    "TransformationDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "path",
+        "operation"
+      ]
+    },
+    "DatasetDefinitionDTO": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TypeVersion"
+        }
+      ],
+      "properties": {
+        "rootType": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TypeVersion"
+            }
+          ]
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TransformationDefinitionDTO"
+          }
+        }
+      },
+      "required": [
+        "datasetId",
+        "rootType",
+        "transformations"
+      ]
+    },
+    "Entity": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EntityId"
+        }
+      ],
+      "additionalProperties": true
+    },
+    "ChildEntityId": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/EntityId"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EntityId"
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/AttributeDefinitionDTO"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RelationshipDefinitionDTO"
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ModelDefinitionDTO"
+      }
+    },
+    "fingerprints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/FingerprintDefinitionDTO"
+      }
+    },
+    "parsing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ParseDefinitionDTO"
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/DatasetDefinitionDTO"
+      }
+    }
+  },
+  "additionalProperties": false
+}
